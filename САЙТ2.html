@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WinterTech Mall — Игровые ПК</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+      :root{
+          --bg1:#0b1220;
+          --accent:#ff4d6d;
+          --accent-2:#ffd166;
+          --glass:rgba(255,255,255,.06);
+          --muted:rgba(255,255,255,.7);
+      }
+
+      *{box-sizing:border-box}
+
+      body{
+          margin:0;
+          font-family:Inter,system-ui;
+          background:
+                  radial-gradient(1200px 600px at 10% 10%,rgba(255,77,109,.08),transparent),
+                  linear-gradient(180deg,#071026 0%,#061322 60%),
+                  var(--bg1);
+          color:#eaf2ff;
+          min-height:100vh;
+          overflow-x:hidden;
+      }
+
+      /* ---------- SNOW ---------- */
+      .snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+      .snow i{
+          position:absolute;
+          top:-10px;
+          width:6px;
+          height:6px;
+          background:white;
+          border-radius:50%;
+          opacity:.8;
+          animation:fall linear infinite;
+      }
+      @keyframes fall{
+          to{transform:translateY(110vh) translateX(-40vw);opacity:.2}
+      }
+
+      .container{max-width:1200px;margin:auto;padding:40px 20px;position:relative;z-index:2}
+
+      header{
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:16px;
+      }
+
+      .logo{display:flex;gap:12px;align-items:center}
+      .brand-mark{
+          width:56px;height:56px;border-radius:12px;
+          background:linear-gradient(135deg,var(--accent),var(--accent-2));
+          display:flex;align-items:center;justify-content:center;
+          font-weight:800;color:#081226
+      }
+      .brand-title{font-size:20px;font-weight:700}
+      .tag{font-size:12px;color:var(--muted)}
+
+      .controls{display:flex;gap:12px;align-items:center}
+      .search{
+          background:var(--glass);
+          border-radius:12px;
+          padding:10px 12px;
+          display:flex;
+      }
+      .search input{
+          background:none;border:0;outline:none;color:white;width:220px
+      }
+
+      .btn{
+          background:linear-gradient(90deg,var(--accent),#ff6b84);
+          border:0;border-radius:12px;
+          padding:10px 16px;
+          font-weight:700;
+          cursor:pointer;
+      }
+
+      .outline{
+          background:none;
+          border:1px solid rgba(255,255,255,.2);
+          color:white;
+          padding:10px 14px;
+          border-radius:12px;
+          cursor:pointer;
+      }
+
+      .grid{
+          display:grid;
+          grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+          gap:18px;
+          margin-top:30px;
+      }
+
+      .card{
+          background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+          border-radius:16px;
+          padding:14px;
+          border:1px solid rgba(255,255,255,.04)
+      }
+      .card img{
+          width:100%;
+          height:140px;
+          object-fit:cover;
+          border-radius:10px;
+      }
+      .title{font-weight:700;margin-top:8px}
+      .price{color:var(--accent-2);font-weight:800}
+      .specs{font-size:13px;color:var(--muted);margin:6px 0}
+
+      /* ---------- CART ---------- */
+      .cart-modal{
+          position:fixed;
+          inset:0;
+          background:rgba(0,0,0,.7);
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          opacity:0;
+          pointer-events:none;
+          transition:.2s;
+          z-index:50;
+      }
+      .cart-modal.show{opacity:1;pointer-events:auto}
+
+      .cart-box{
+          width:420px;
+          background:#071226;
+          border-radius:16px;
+          padding:20px;
+          border:1px solid rgba(255,255,255,.1);
+      }
+      .cart-item{
+          display:flex;
+          justify-content:space-between;
+          margin-bottom:8px;
+          font-size:14px;
+      }
+      .cart-total{
+          margin-top:12px;
+          font-weight:800;
+          color:var(--accent-2);
+      }
+  </style>
+</head>
+
+<body>
+
+<!-- SNOW -->
+<div class="snow">
+  <!-- 40 снежинок -->
+  <script>
+    for(let i=0;i<40;i++){
+      document.write(`<i style="
+        left:${Math.random()*100}%;
+        animation-duration:${15+Math.random()*20}s;
+        animation-delay:${Math.random()*10}s;
+        width:${4+Math.random()*6}px;
+        height:${4+Math.random()*6}px"></i>`)
+    }
+  </script>
+</div>
+
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="brand-mark">WT</div>
+      <div>
+        <div class="brand-title">WinterTech Mall</div>
+        <div class="tag">Игровые компьютеры • Зима 2025</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <input id="q" placeholder="Поиск...">
+      </div>
+      <button class="outline" onclick="openCart()">🛒 Корзина (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+
+</div>
+
+<!-- CART -->
+<div id="cartModal" class="cart-modal">
+  <div class="cart-box">
+    <h3>🛒 Корзина</h3>
+    <div id="cartItems"></div>
+    <div class="cart-total">Итого: <span id="cartSum">0 ₸</span></div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn" onclick="checkout()">Оформить</button>
+      <button class="outline" onclick="closeCart()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COMMON_IMAGE="https://images.unsplash.com/photo-1517336714731-489689fd1ca8";
+
+  const products=[
+    {id:1,title:"Gaming PC Frost RTX 4060",price:299990,desc:"Ryzen 5 • RTX 4060"},
+    {id:2,title:"Gaming PC Frost RTX 4070",price:349990,desc:"Ryzen 7 • RTX 4070"},
+    {id:3,title:"Gaming PC Frost RTX 4080",price:449990,desc:"Ryzen 9 • RTX 4080"},
+    {id:4,title:"Gaming PC Blizzard i5",price:259990,desc:"Intel i5 • RTX 3060"},
+    {id:5,title:"Gaming PC Blizzard i7",price:329990,desc:"Intel i7 • RTX 3070"},
+    {id:6,title:"Gaming PC Blizzard i9",price:429990,desc:"Intel i9 • RTX 4080"},
+    {id:7,title:"SnowStorm Gamer X",price:289990,desc:"Ryzen 5 • RTX 3060"},
+    {id:8,title:"SnowStorm Gamer Z",price:379990,desc:"Ryzen 7 • RTX 4070"},
+    {id:9,title:"IceDragon Pro",price:499990,desc:"Ryzen 9 • RTX 4090"},
+    {id:10,title:"IceDragon Mini",price:269990,desc:"i5 • RTX 3050"},
+    {id:11,title:"Arctic Wolf",price:319990,desc:"i7 • RTX 3060"},
+    {id:12,title:"Arctic Wolf Pro",price:389990,desc:"i7 • RTX 4070"},
+    {id:13,title:"Polar Beast",price:459990,desc:"i9 • RTX 4080"},
+    {id:14,title:"Polar Beast X",price:529990,desc:"i9 • RTX 4090"},
+    {id:15,title:"Winter Phantom",price:299990,desc:"Ryzen 7 • RTX 4060"}
+  ];
+
+  const grid=document.getElementById("grid");
+  const cart=[];
+
+  function render(){
+    grid.innerHTML="";
+    products.forEach(p=>{
+      grid.innerHTML+=`
+    <div class="card">
+      <img src="${COMMON_IMAGE}">
+      <div class="title">${p.title}</div>
+      <div class="price">${p.price} ₸</div>
+      <div class="specs">${p.desc}</div>
+      <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
+    </div>`;
+    });
+  }
+
+  function addToCart(id){
+    const item=cart.find(i=>i.id===id);
+    if(item){item.qty++}
+    else{
+      const p=products.find(x=>x.id===id);
+      cart.push({...p,qty:1});
+    }
+    updateCart();
+  }
+
+  function updateCart(){
+    document.getElementById("cartCount").textContent=
+      cart.reduce((s,i)=>s+i.qty,0);
+  }
+
+  function openCart(){
+    let sum=0;
+    const box=document.getElementById("cartItems");
+    box.innerHTML="";
+    cart.forEach(i=>{
+      sum+=i.price*i.qty;
+      box.innerHTML+=`
+      <div class="cart-item">
+        <span>${i.title} × ${i.qty}</span>
+        <span>${i.price*i.qty} ₸</span>
+      </div>`;
+    });
+    document.getElementById("cartSum").textContent=sum+" ₸";
+    document.getElementById("cartModal").classList.add("show");
+  }
+
+  function closeCart(){
+    document.getElementById("cartModal").classList.remove("show");
+  }
+
+  function checkout(){
+    alert("🎄 Заказ оформлен!");
+    cart.length=0;
+    updateCart();
+    closeCart();
+  }
+
+  render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+body{
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: #f4f4f4;
+    font-size:20px;
+    font-weight: bold;
+}
+nav a{
+    text-decoration: none;
+    margin:0 0 0 20px ;
+    color: #333;
+    font-size:18px;
+.hero{
+    height: 390px;
+    background: linear-gradient(135deg,#91d3ff,#d8f1c9);
+
+}
+
+
+
+
+}
